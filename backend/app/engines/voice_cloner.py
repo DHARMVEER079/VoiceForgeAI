@@ -5,7 +5,6 @@ import hashlib
 import subprocess
 import numpy as np
 import soundfile as sf
-import librosa
 import edge_tts
 from typing import List, Dict, Any, Optional
 from ..config import SAMPLE_RATE, TEMP_DIR
@@ -389,6 +388,7 @@ class VoiceForgeCloner(TTSEngine):
                 )
                 y, _ = sf.read(temp_decode_wav, dtype="float32")
             except Exception:
+                import librosa
                 y, _ = librosa.load(temp_raw_path, sr=SAMPLE_RATE, mono=True)
             finally:
                 for p in (temp_raw_path, temp_decode_wav):

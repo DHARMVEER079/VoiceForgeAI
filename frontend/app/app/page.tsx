@@ -81,8 +81,8 @@ export default function StudioAppPage() {
   const [isTargetTranslating, setIsTargetTranslating] = useState<boolean>(false);
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [currentStep, setCurrentStep] = useState<number>(1);
-  const [totalSegments] = useState<number>(3);
-  const [currentSegmentIndex] = useState<number>(0);
+  const [totalSegments, setTotalSegments] = useState<number>(3);
+  const [currentSegmentIndex, setCurrentSegmentIndex] = useState<number>(0);
 
   // Verify session on mount before loading Studio
   useEffect(() => {
@@ -208,41 +208,46 @@ export default function StudioAppPage() {
     setIsPreGenOpen(false);
     setIsGenerating(true);
     setCurrentStep(1);
+    setCurrentSegmentIndex(0);
+    setTotalSegments(1);
 
     try {
-      setTimeout(() => setCurrentStep(2), 300);
-      setTimeout(() => setCurrentStep(3), 700);
-      setTimeout(() => setCurrentStep(4), 1100);
-
       const targetScriptToSynthesize = (!isTargetTranslating && translatedText.trim())
         ? translatedText.trim()
         : undefined;
 
-      const res = await generateSpeech({
-        voiceId: activeVoiceId,
-        inputText: inputText.trim() ? inputText : (translatedText || ''),
-        targetText: targetScriptToSynthesize,
-        sourceLanguage: 'auto',
-        targetLanguage,
-        mode,
-        translationStyle,
-        emotion,
-        emotionIntensity,
-        speakingStyle,
-        speed,
-        pitch,
-        naturalness,
-        multiSpeaker,
-        backgroundAmbience,
-        ambienceVolume
-      });
+      const res = await generateSpeech(
+        {
+          voiceId: activeVoiceId,
+          inputText: inputText.trim() ? inputText : (translatedText || ''),
+          targetText: targetScriptToSynthesize,
+          sourceLanguage: 'auto',
+          targetLanguage,
+          mode,
+          translationStyle,
+          emotion,
+          emotionIntensity,
+          speakingStyle,
+          speed,
+          pitch,
+          naturalness,
+          multiSpeaker,
+          backgroundAmbience,
+          ambienceVolume
+        },
+        (step, completed, total) => {
+          setCurrentStep(step);
+          setCurrentSegmentIndex(completed);
+          setTotalSegments(Math.max(1, total));
+        }
+      );
 
       setCurrentStep(5);
       setTimeout(() => {
         setIsGenerating(false);
         setActiveGeneration(res);
         setGenerations(prev => [res, ...prev.filter(x => x.id !== res.id)]);
-      }, 500);
+      }, 300);
     } catch (err: any) {
       setIsGenerating(false);
       alert(err.message || 'Generation failed.');

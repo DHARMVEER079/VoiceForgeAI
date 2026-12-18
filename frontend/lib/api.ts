@@ -206,14 +206,38 @@ export async function translateText(
   return parseJsonSafe(res, 'Translation failed');
 }
 
-export async function generateSpeech(payload: any): Promise<Generation> {
-  const res = await fetch(`${DIRECT_BACKEND_BASE}/api/generations`, {
+export async function generateSpeech(
+  payload: any,
+  onProgress?: (step: number, completedSegments: number, totalSegments: number) => void
+): Promise<Generation> {
+  const startRes = await fetch(`${DIRECT_BACKEND_BASE}/api/generations/jobs`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });
-  const data = await parseJsonSafe(res, 'Speech generation failed');
-  return data.generation;
+  const startData = await parseJsonSafe(startRes, 'Speech generation failed');
+  const jobId = startData.jobId;
+  if (!jobId) {
+    throw new Error('Speech generation failed to start job');
+  }
+
+  for (let i = 0; i < 240; i++) {
+    await new Promise((r) => setTimeout(r, 900));
+    const pollRes = await fetch(`${DIRECT_BACKEND_BASE}/api/generations/jobs/${jobId}`, {
+      cache: 'no-store',
+    });
+    const job = await parseJsonSafe(pollRes, 'Speech generation failed');
+    if (onProgress) {
+      onProgress(job.step || 1, job.completedSegments || 0, job.totalSegments || 1);
+    }
+    if (job.status === 'done' && job.generation) {
+      return job.generation;
+    }
+    if (job.status === 'error') {
+      throw new Error(job.error || 'Speech generation failed');
+    }
+  }
+  throw new Error('Speech generation timed out.');
 }
 
 export async function regenerateSegment(

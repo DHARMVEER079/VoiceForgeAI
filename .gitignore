@@ -12,8 +12,11 @@ frontend/out/
 .env*.local
 
 # Runtime Data, Local Models (>100MB), Audio & SQLite DB
-data/
-backend/data/
+/data/
+backend/data/*
+!backend/data/samples/
+backend/data/samples/*
+!backend/data/samples/*.mp3
 *.db
 *.sqlite
 *.sqlite3

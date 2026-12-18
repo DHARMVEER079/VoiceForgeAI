@@ -22,16 +22,19 @@ from ..database import (
 )
 
 router = APIRouter(prefix="/api/generations", tags=["generations"])
+_GENERATION_JOBS: dict = {}
 
-@router.post("")
-async def generate_speech(req: GenerationRequest):
+
+async def _run_generation_pipeline(req: GenerationRequest, on_progress=None) -> dict:
     """
     Complete speech generation pipeline:
     Input Text -> Translation/Transliteration -> Prosody & Pause Segmentation ->
     Neural Synthesis per Segment -> Silence Splicing -> Audio Mastering -> Database Save.
     """
     effective_voice_id = req.voiceId if req.voiceId else "persona_dev"
-    
+    if on_progress:
+        on_progress(1, 0, 1)
+
     # 1. Voice profile lookup
     voice_profile = db_get_voice_profile(effective_voice_id) if not effective_voice_id.startswith("persona_") and effective_voice_id != "default" else None
     if not voice_profile:
@@ -51,6 +54,9 @@ async def generate_speech(req: GenerationRequest):
         )
         final_text = trans_res["translatedText"]
         understood_script = trans_res["understoodScript"]
+
+    if on_progress:
+        on_progress(2, 0, 1)
 
     # 3. Pronunciation Dictionary
     pronunciations = db_get_pronunciations()
@@ -72,14 +78,20 @@ async def generate_speech(req: GenerationRequest):
     if not segments:
         raise HTTPException(status_code=400, detail="No speech text provided.")
 
+    total_segs = len(segments)
+    if on_progress:
+        on_progress(3, 0, total_segs)
+
     gen_id = f"gen_{uuid.uuid4().hex[:10]}"
     gen_dir = AUDIO_DIR / gen_id
     gen_dir.mkdir(parents=True, exist_ok=True)
 
-    # 5. Generate audio for all segments concurrently (bounded pool to prevent TTS rate-limiting)
-    sem = asyncio.Semaphore(3)
+    # 5. Generate audio for all segments concurrently (bounded pool to prevent TTS rate-limiting & RAM spikes)
+    sem = asyncio.Semaphore(2)
+    completed_count = 0
 
     async def synth_one(idx: int, seg: dict):
+        nonlocal completed_count
         seg_id = seg.get("id", f"seg_{idx}")
         seg_file = str(gen_dir / f"{seg_id}.wav")
         seg_text = seg.get("text", "").strip()
@@ -109,13 +121,23 @@ async def generate_speech(req: GenerationRequest):
                 is_whisper=(seg.get("role") == "whisper")
             )
 
+        completed_count += 1
+        if on_progress:
+            on_progress(4, completed_count, total_segs)
+
         seg["duration"] = dur
         seg["audioPath"] = f"/audio/{gen_id}/{seg_id}.wav"
         return seg_file, seg.get("pauseAfterMs", 300)
 
+    if on_progress:
+        on_progress(4, 0, total_segs)
+
     results = await asyncio.gather(*[synth_one(idx, seg) for idx, seg in enumerate(segments)])
     segment_files = [r[0] for r in results]
     pauses_after = [r[1] for r in results]
+
+    if on_progress:
+        on_progress(5, total_segs, total_segs)
 
     # 6. Concatenate & Master Final Audio
     final_wav_path = str(gen_dir / "output.wav")
@@ -129,17 +151,12 @@ async def generate_speech(req: GenerationRequest):
         ambience_volume=req.ambienceVolume
     )
 
-    # Convert to MP3
     convert_to_mp3(final_wav_path, final_mp3_path)
-
-    # 7. Extract Waveform Points (120 bars)
     waveform_data = extract_waveform_peaks(final_wav_path, num_points=120)
 
-    # Title generation
     first_few_words = " ".join(final_text.split()[:4])
     title = f"{first_few_words}..." if len(final_text.split()) > 4 else (first_few_words or "Generation")
 
-    # 8. Save to Database
     db_save_generation(
         gen_id=gen_id,
         title=title,
@@ -162,8 +179,65 @@ async def generate_speech(req: GenerationRequest):
         waveform_data=waveform_data
     )
 
-    saved_gen = db_get_generation(gen_id)
+    return db_get_generation(gen_id)
+
+
+@router.post("")
+async def generate_speech(req: GenerationRequest):
+    saved_gen = await _run_generation_pipeline(req)
     return {"success": True, "generation": saved_gen}
+
+
+@router.post("/jobs")
+async def start_generation_job(req: GenerationRequest):
+    """Starts non-blocking background speech synthesis so long scripts never hit HTTP proxy timeouts."""
+    if len(_GENERATION_JOBS) > 40:
+        for old_key in list(_GENERATION_JOBS.keys())[:-20]:
+            _GENERATION_JOBS.pop(old_key, None)
+
+    job_id = f"job_{uuid.uuid4().hex[:10]}"
+    _GENERATION_JOBS[job_id] = {
+        "jobId": job_id,
+        "status": "running",
+        "step": 1,
+        "completedSegments": 0,
+        "totalSegments": 1,
+        "generation": None,
+        "error": None,
+    }
+
+    def _update(step: int, completed: int, total: int):
+        if job_id in _GENERATION_JOBS:
+            _GENERATION_JOBS[job_id].update({
+                "step": step,
+                "completedSegments": completed,
+                "totalSegments": total,
+            })
+
+    async def _runner():
+        try:
+            saved_gen = await _run_generation_pipeline(req, on_progress=_update)
+            _GENERATION_JOBS[job_id].update({
+                "status": "done",
+                "step": 5,
+                "generation": saved_gen,
+            })
+        except Exception as exc:
+            _GENERATION_JOBS[job_id].update({
+                "status": "error",
+                "error": str(exc) or "Speech synthesis failed",
+            })
+
+    asyncio.create_task(_runner())
+    return {"success": True, "jobId": job_id}
+
+
+@router.get("/jobs/{job_id}")
+async def get_generation_job(job_id: str):
+    job = _GENERATION_JOBS.get(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Generation job not found.")
+    return job
 
 @router.post("/{gen_id}/regenerate-segment")
 async def regenerate_single_segment(gen_id: str, req: RegenerateSegmentRequest):

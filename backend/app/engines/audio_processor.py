@@ -2,7 +2,6 @@ import os
 import subprocess
 import numpy as np
 import soundfile as sf
-import librosa
 from scipy import signal
 from typing import List
 from ..config import SAMPLE_RATE
@@ -28,6 +27,7 @@ def apply_spectral_voice_match(y: np.ndarray, target_envelope: List[float], sr: 
     if not target_envelope or len(target_envelope) != 16 or len(y) < 512:
         return y
     try:
+        import librosa
         S = np.abs(librosa.stft(y, n_fft=1024, hop_length=256))
         mel = librosa.feature.melspectrogram(S=S**2, sr=sr, n_mels=16, fmin=80.0, fmax=7500.0)
         src_log = np.log10(np.mean(mel, axis=1) + 1e-8)
@@ -328,8 +328,17 @@ def concatenate_speech_segments(
 
     for i, file_path in enumerate(segment_files):
         if os.path.exists(file_path):
-            y, _ = librosa.load(file_path, sr=sr, mono=True)
-            audio_blocks.append(y)
+            try:
+                y, file_sr = sf.read(file_path, dtype="float32")
+                if y.ndim > 1:
+                    y = np.mean(y, axis=1)
+                if file_sr != sr:
+                    import librosa
+                    y = librosa.resample(y, orig_sr=file_sr, target_sr=sr)
+            except Exception:
+                import librosa
+                y, _ = librosa.load(file_path, sr=sr, mono=True)
+            audio_blocks.append(y.astype(np.float32))
 
         if i < len(pauses_after_ms) and i < len(segment_files) - 1:
             pause_ms = pauses_after_ms[i]
@@ -365,7 +374,13 @@ def extract_waveform_peaks(audio_path: str, num_points: int = 120) -> List[float
         return [0.1] * num_points
 
     try:
-        y, _ = librosa.load(audio_path, sr=8000, mono=True)
+        try:
+            y, _ = sf.read(audio_path, dtype="float32")
+            if y.ndim > 1:
+                y = np.mean(y, axis=1)
+        except Exception:
+            import librosa
+            y, _ = librosa.load(audio_path, sr=8000, mono=True)
         if len(y) < num_points:
             return [0.3] * num_points
 

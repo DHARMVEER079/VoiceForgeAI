@@ -4,7 +4,6 @@ import uuid
 import subprocess
 import numpy as np
 import soundfile as sf
-import librosa
 from typing import List, Dict, Any
 from ..config import TEMP_DIR
 
@@ -64,6 +63,7 @@ def analyze_audio_file(file_path: str) -> Dict[str, Any]:
     analysis_path, is_temp, real_dur = _prepare_analysis_wav(file_path)
 
     try:
+        import librosa
         # Load up to 30 seconds at 16kHz so analysis completes in <0.5s even on large 10MB+ WhatsApp files
         y, sr = librosa.load(analysis_path, sr=16000, mono=True, duration=30.0)
         clip_duration = float(librosa.get_duration(y=y, sr=sr))
