@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: voiceforge-ai-backend
+    name: voiceforge-ai
     runtime: docker
     dockerfilePath: ./Dockerfile
     plan: free
@@ -11,15 +11,4 @@ services:
       - key: KEEPALIVE_EMAIL
         sync: false
       - key: KEEPALIVE_PASSWORD
-        sync: false
-
-  - type: web
-    name: voiceforge-ai-frontend
-    runtime: node
-    plan: free
-    buildCommand: npm --prefix frontend install && npm --prefix frontend run build
-    startCommand: npm --prefix frontend run start -- -p $PORT
-    healthCheckPath: /login
-    envVars:
-      - key: NEXT_PUBLIC_API_URL
         sync: false
