@@ -1,0 +1,25 @@
+{
+  "name": "VoiceForge AI Studio",
+  "short_name": "VoiceForge",
+  "description": "Free, local multilingual voice cloning, Hinglish-to-speech, and expressive AI audiobook studio.",
+  "start_url": "/login",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#07090e",
+  "theme_color": "#8b5cf6",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+# Dependencies & Builds
+node_modules/
+frontend/.next/
+frontend/out/
+**/__pycache__/
+*.pyc
+*.pyo
+
+# Secrets & Environment
+.env
+.env.local
+.env*.local
+
+# Runtime Data, Local Models (>100MB), Audio & SQLite DB
+data/
+backend/data/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Temp test artifacts
+tmp_*.mp3
+test_edge.mp3
+.DS_Store
+Thumbs.db
