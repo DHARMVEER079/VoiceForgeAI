@@ -46,8 +46,12 @@ export default function VoicePersonaModal({
     } else {
       audioRef.current?.pause();
       const a = new Audio(p.sampleUrl);
-      a.play().catch(console.error);
       a.onended = () => setPlayingPersonaId(null);
+      a.onerror = () => setPlayingPersonaId(null);
+      a.play().catch((err) => {
+        console.error(err);
+        setPlayingPersonaId(null);
+      });
       audioRef.current = a;
       setPlayingPersonaId(p.id);
     }

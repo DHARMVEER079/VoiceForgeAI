@@ -2,6 +2,7 @@ import os
 import re
 import asyncio
 import hashlib
+import subprocess
 import numpy as np
 import soundfile as sf
 import librosa
@@ -10,7 +11,7 @@ from typing import List, Dict, Any, Optional
 from ..config import SAMPLE_RATE, TEMP_DIR
 from .base import TTSEngine
 from .prosody_planner import get_prosody_params, _strip_emojis_and_decor
-from .audio_processor import apply_persona_timbre, apply_spectral_voice_match
+from .audio_processor import apply_persona_timbre, apply_spectral_voice_match, FFMPEG_PATH
 from .kokoro_engine import is_kokoro_available, synthesize_with_kokoro
 from ..database import db_get_cached_segment, db_save_cached_segment
 
@@ -286,9 +287,21 @@ class VoiceForgeCloner(TTSEngine):
                 use_kokoro = True
                 kokoro_blend = p_info.get("blend")
             else:
+                if p_info.get("engine") == "kokoro":
+                    # Cloud/Render fallback when local 114MB Kokoro ONNX model isn't bundled
+                    kokoro_fallback_map = {
+                        "af_": "en-US-AvaMultilingualNeural",
+                        "am_": "en-US-AndrewMultilingualNeural",
+                        "bf_": "en-GB-SoniaNeural",
+                        "bm_": "en-GB-RyanNeural",
+                        "hf_": "hi-IN-SwaraNeural",
+                        "hm_": "hi-IN-MadhurNeural",
+                    }
+                    voice_name = next((v for prefix, v in kokoro_fallback_map.items() if voice_name.startswith(prefix)), "en-US-AndrewMultilingualNeural")
+
                 # Smart cross-language compatibility: ensure non-multilingual voices never sound stiff or fail on foreign scripts
                 is_multilingual_edge = "Multilingual" in voice_name
-                is_female_voice = any(tok in voice_name for tok in ["Swara", "Neerja", "Ava", "Emma", "Jenny", "Aria", "Michelle", "Clara", "Hollie", "Natasha", "Pallavi", "Shruti", "Aarohi", "Dhwani", "Tanishaa", "Gurpreet", "Sapna", "Sobhana", "Elvira", "Denise", "Katja"])
+                is_female_voice = any(tok in voice_name for tok in ["Swara", "Neerja", "Ava", "Emma", "Jenny", "Aria", "Michelle", "Clara", "Hollie", "Natasha", "Sonia", "Pallavi", "Shruti", "Aarohi", "Dhwani", "Tanishaa", "Gurpreet", "Sapna", "Sobhana", "Elvira", "Denise", "Katja"])
                 gender_key = "female" if is_female_voice else "male"
 
                 if language == "hi" and not (voice_name.startswith("hi-IN") or is_multilingual_edge):
@@ -365,7 +378,25 @@ class VoiceForgeCloner(TTSEngine):
             if last_err is not None:
                 raise last_err
 
-            y, _ = librosa.load(temp_raw_path, sr=SAMPLE_RATE, mono=True)
+            temp_decode_wav = f"{temp_raw_path}.wav"
+            try:
+                subprocess.run(
+                    [FFMPEG_PATH, "-y", "-i", temp_raw_path, "-ar", str(SAMPLE_RATE), "-ac", "1", "-f", "wav", temp_decode_wav],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    check=True,
+                    timeout=15
+                )
+                y, _ = sf.read(temp_decode_wav, dtype="float32")
+            except Exception:
+                y, _ = librosa.load(temp_raw_path, sr=SAMPLE_RATE, mono=True)
+            finally:
+                for p in (temp_raw_path, temp_decode_wav):
+                    if os.path.exists(p):
+                        try:
+                            os.remove(p)
+                        except Exception:
+                            pass
             y = _trim_tts_dead_silence(y, sr=SAMPLE_RATE)
 
         # Apply persona-specific acoustic timbre + optional whisper breath intimacy
