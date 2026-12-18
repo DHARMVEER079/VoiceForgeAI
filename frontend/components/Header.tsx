@@ -70,7 +70,7 @@ export default function Header({
   const activeVoiceName = currentPersona ? currentPersona.name : (currentCustom ? currentCustom.name : 'Aarav (आरव)');
 
   return (
-    <header style={{
+    <header className="vf-header" style={{
       borderBottom: '1px solid var(--border-glass)',
       background: 'rgba(7, 9, 14, 0.85)',
       backdropFilter: 'blur(20px)',
@@ -86,10 +86,10 @@ export default function Header({
         alignItems: 'center',
         justifyContent: 'space-between',
         flexWrap: 'wrap',
-        gap: 16
+        gap: 12
       }}>
         {/* Brand & Mode */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{
               width: 38,

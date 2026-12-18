@@ -147,7 +147,7 @@ export default function VoicePersonaModal({
         {/* Primary Filter Tabs */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
           {/* Gender Filter */}
-          <div style={{ display: 'flex', background: 'rgba(0,0,0,0.3)', padding: 3, borderRadius: 10, border: '1px solid var(--border-glass)' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, background: 'rgba(0,0,0,0.3)', padding: 3, borderRadius: 10, border: '1px solid var(--border-glass)' }}>
             <button
               onClick={() => setFilterGender('all')}
               style={{
@@ -196,7 +196,7 @@ export default function VoicePersonaModal({
           </div>
 
           {/* Category Filter */}
-          <div style={{ display: 'flex', gap: 6 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             <button
               onClick={() => setFilterCategory('all')}
               className="btn-secondary"
@@ -278,10 +278,10 @@ export default function VoicePersonaModal({
         {/* Voice Persona Grid */}
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(370px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))',
           gap: 12,
           overflowY: 'auto',
-          paddingRight: 6,
+          paddingRight: 2,
           flex: 1
         }}>
           {filteredPersonas.map((p) => {

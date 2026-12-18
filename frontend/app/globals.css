@@ -31,6 +31,11 @@
   padding: 0;
 }
 
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
 body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
@@ -254,18 +259,46 @@ input:focus, textarea:focus, select:focus {
 
 /* Mobile-Compatible PWA Responsive Rules */
 @media (max-width: 640px) {
+  .vf-header {
+    position: relative !important;
+    padding: 10px 12px !important;
+  }
+  .vf-main {
+    padding: 14px 12px !important;
+    gap: 14px !important;
+  }
+  .vf-generate-btn {
+    width: 100% !important;
+    padding: 14px 20px !important;
+    font-size: 1rem !important;
+    justify-content: center !important;
+  }
+  .vf-hide-mobile {
+    display: none !important;
+  }
+  .vf-two-col {
+    grid-template-columns: 1fr !important;
+  }
+  .vf-segment-row {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
   .glass-card {
     border-radius: 14px;
     padding: 14px !important;
   }
   .modal-overlay {
-    padding: 10px;
+    padding: 8px;
     align-items: flex-end;
   }
   .modal-content {
     border-radius: 18px 18px 14px 14px;
     max-height: 92vh;
-    padding: 18px !important;
+    padding: 16px !important;
+  }
+  input, textarea, select {
+    font-size: 16px;
+    max-width: 100%;
   }
   .btn-primary, .btn-secondary {
     min-height: 40px;

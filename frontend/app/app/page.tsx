@@ -293,7 +293,7 @@ export default function StudioAppPage() {
       />
 
       {/* Main Studio Content */}
-      <main style={{ maxWidth: 1400, margin: '0 auto', padding: '24px 20px', width: '100%', display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <main className="vf-main" style={{ maxWidth: 1400, margin: '0 auto', padding: '24px 20px', width: '100%', display: 'flex', flexDirection: 'column', gap: 20 }}>
         {/* Active Voice Info Bar */}
         <div style={{
           display: 'flex',
@@ -338,7 +338,7 @@ export default function StudioAppPage() {
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: 8 }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button
               onClick={() => setIsPersonaModalOpen(true)}
               className="btn-primary"
@@ -439,7 +439,7 @@ export default function StudioAppPage() {
           <button
             onClick={() => setIsPreGenOpen(true)}
             disabled={isGenerating || (!inputText && !translatedText)}
-            className="btn-primary"
+            className="btn-primary vf-generate-btn"
             style={{
               padding: '16px 44px',
               fontSize: '1.15rem',
@@ -453,7 +453,7 @@ export default function StudioAppPage() {
           >
             <Sparkles size={22} />
             <span>GENERATE VOICE</span>
-            <span style={{ fontSize: '0.75rem', opacity: 0.8, background: 'rgba(0,0,0,0.25)', padding: '2px 8px', borderRadius: 6 }}>
+            <span className="vf-hide-mobile" style={{ fontSize: '0.75rem', opacity: 0.8, background: 'rgba(0,0,0,0.25)', padding: '2px 8px', borderRadius: 6 }}>
               Ctrl + Enter
             </span>
           </button>

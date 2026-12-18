@@ -677,7 +677,7 @@ export default function VoiceRecorderModal({ isOpen, onClose, onVoiceCreated }: 
             </div>
 
             {/* Metric Grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8, fontSize: '0.8rem' }}>
+            <div className="vf-two-col" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8, fontSize: '0.8rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)' }}>
                 <span>Speech clarity:</span>
                 <strong style={{ color: '#fff' }}>{analysisResult.speechClarity}</strong>
@@ -725,7 +725,7 @@ export default function VoiceRecorderModal({ isOpen, onClose, onVoiceCreated }: 
               </button>
 
               {showTechnicalDetails && analysisResult.technical && (
-                <div style={{
+                <div className="vf-two-col" style={{
                   marginTop: 8,
                   background: 'rgba(0, 0, 0, 0.3)',
                   padding: 10,

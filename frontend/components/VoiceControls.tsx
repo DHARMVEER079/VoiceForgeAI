@@ -107,8 +107,8 @@ export default function VoiceControls({
       {/* Row 1: Spacious Voice Selector + Speaking Style + Emotion */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(270px, 1fr))',
-        gap: 18,
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))',
+        gap: 16,
         alignItems: 'end'
       }}>
         {/* Voice Persona Selector (generous width, never overlaps neighbor) */}
@@ -218,8 +218,8 @@ export default function VoiceControls({
         borderTop: '1px solid var(--border-glass)',
         paddingTop: 16,
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
-        gap: 18
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
+        gap: 16
       }}>
         {/* Speed */}
         <div>
@@ -316,8 +316,8 @@ export default function VoiceControls({
           borderTop: '1px solid var(--border-glass)',
           paddingTop: 16,
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
-          gap: 18,
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
+          gap: 16,
           alignItems: 'center'
         }}>
           {/* Multi-Speaker Dialogue Casting */}

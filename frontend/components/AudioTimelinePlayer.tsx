@@ -365,7 +365,7 @@ export default function AudioTimelinePlayer({ generation, onUpdateGeneration, pe
             <RotateCcw size={15} />
           </button>
 
-          <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+          <span className="vf-hide-mobile" style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
             Press <kbd style={{ background: 'rgba(255,255,255,0.1)', padding: '2px 6px', borderRadius: 4, color: '#fff' }}>Space</kbd> to Play / Pause
           </span>
         </div>
@@ -408,10 +408,12 @@ export default function AudioTimelinePlayer({ generation, onUpdateGeneration, pe
             return (
               <div
                 key={seg.id || idx}
+                className="vf-segment-row"
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
+                  flexWrap: 'wrap',
                   gap: 12,
                   padding: '10px 14px',
                   borderRadius: 10,

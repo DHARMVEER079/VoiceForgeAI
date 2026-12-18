@@ -160,9 +160,10 @@ export default function DualScriptEditor({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 12,
+        flexWrap: 'wrap',
+        gap: 10,
         background: 'rgba(255, 255, 255, 0.02)',
-        padding: '10px 18px',
+        padding: '10px 14px',
         borderRadius: 12,
         border: '1px solid var(--border-glass)'
       }}>
@@ -188,9 +189,9 @@ export default function DualScriptEditor({
       </div>
 
       {/* Two-Panel Dual Editor */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 16 }}>
         {/* Left Panel: Natural Input */}
-        <div className="glass-card" style={{ padding: 18, display: 'flex', flexDirection: 'column' }}>
+        <div className="glass-card" style={{ padding: 18, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
           {/* Header & Mode Toggle */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -346,7 +347,7 @@ export default function DualScriptEditor({
         </div>
 
         {/* Right Panel: Live Target Preview */}
-        <div className="glass-card" style={{ padding: 18, display: 'flex', flexDirection: 'column' }}>
+        <div className="glass-card" style={{ padding: 18, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
           {/* Target Language Header */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
